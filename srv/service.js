@@ -6,16 +6,35 @@ const { AzureKeyCredential, DocumentAnalysisClient } = require("@azure/ai-form-r
 const endpoint = process.env.AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT;
 const key = process.env.AZURE_DOCUMENT_INTELLIGENCE_KEY;
 
+
 function extractContainerNumber(text) {
     if (!text) return "";
 
-    const cleaned = text
+    let cleaned = text
         .toUpperCase()
         .replace(/[^A-Z0-9]/g, "");
 
-    const match = cleaned.match(/[A-Z]{4}[0-9]{7}/);
+    cleaned = cleaned
+        .replace(/O/g, "0")   // O → 0
+        .replace(/I/g, "1")   // I → 1
+        .replace(/Z/g, "2");  // Z → 2
 
-    return match ? match[0] : "";
+    
+    const fullMatch = cleaned.match(/[A-Z]{4}[0-9]{7}[0-9]{2}[A-Z][0-9]/);
+    if (fullMatch) {
+        return fullMatch[0];
+    }
+
+    
+    const containerMatch = cleaned.match(/[A-Z]{4}[0-9]{7}/);
+    const isoMatch = cleaned.match(/[0-9]{2}[A-Z][0-9]/);
+
+    if (containerMatch && isoMatch) {
+        return containerMatch[0] + isoMatch[0];
+    }
+
+    
+    return containerMatch ? containerMatch[0] : "";
 }
 
 module.exports = cds.service.impl(async function () {
@@ -44,9 +63,11 @@ module.exports = cds.service.impl(async function () {
                 });
             }
 
+            
             const base64 = imageData.replace(/^data:image\/\w+;base64,/, "");
             const imageBuffer = Buffer.from(base64, "base64");
 
+            
             const client = new DocumentAnalysisClient(
                 endpoint,
                 new AzureKeyCredential(key)
@@ -62,6 +83,7 @@ module.exports = cds.service.impl(async function () {
             let rawText = "";
             const words = [];
 
+            
             for (const page of result.pages || []) {
                 for (const line of page.lines || []) {
                     rawText += line.content + "\n";
@@ -82,6 +104,7 @@ module.exports = cds.service.impl(async function () {
                 }
             }
 
+            
             const containerNumber =
                 extractContainerNumber(rawText) || "No valid container number";
 
