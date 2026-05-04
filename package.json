@@ -1,0 +1,30 @@
+{
+  "name": "container-number-capture-app",
+  "version": "1.0.0",
+  "description": "SAP CAP app for container OCR detection",
+  "private": true,
+  "dependencies": {
+    "@azure/ai-form-recognizer": "^5.1.0",
+    "@azure/core-auth": "^1.10.1",
+    "@cap-js/sqlite": "^2.4.0",
+    "@sap/cds": "^9",
+    "dotenv": "^17.4.2",
+    "express": "^4",
+    "sharp": "^0.33",
+    "tesseract.js": "^5"
+  },
+  "devDependencies": {
+    "@sap/cds-dk": "^9.9.0"
+  },
+  "scripts": {
+    "start": "cds run",
+    "watch": "cds watch"
+  },
+  "cds": {
+    "server": {
+      "bodyParser": {
+        "limit": "10mb"
+      }
+    }
+  }
+}

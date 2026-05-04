@@ -1,0 +1,46 @@
+<mvc:View
+    controllerName="container.ui.controller.Main"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns="sap.m">
+
+    <App>
+        <Page title="Container Number Capture">
+            <content>
+                <VBox class="sapUiMediumMargin" width="900px">
+
+                    <Title text="Manual Container Number Entry"/>
+                    <Input id="manualInput" placeholder="Enter Container Number" width="100%"/>
+                    <Button text="Save Manual Entry" press="onSaveManual"/>
+
+                    <Text text="OR"/>
+                    <Title text="Camera Capture"/>
+
+                    <Button icon="sap-icon://camera" text="Open Camera" press="onOpenCamera"/>
+
+                    <core:HTML
+                        content="
+                        &lt;video id='cameraVideo' width='800' height='420' autoplay style='border:1px solid #999;width:800px;height:420px;object-fit:cover;'&gt;&lt;/video&gt;
+                        &lt;br&gt;&lt;br&gt;
+                        &lt;canvas id='captureCanvas' width='800' height='420' style='border:1px solid #999;'&gt;&lt;/canvas&gt;
+                        " />
+
+                    <Button text="Capture, Draw Boxes and Extract Text" press="onCaptureImage"/>
+
+                    <Title text="Extracted OCR Text"/>
+                    <TextArea
+                        id="ocrTextArea"
+                        width="100%"
+                        rows="4"
+                        editable="false"
+                        placeholder="Detected text will appear here"/>
+
+                    <Input id="capturedInput" placeholder="Container Number / OCR Result" editable="false" width="100%"/>
+
+                    <Button text="Save Captured Number" press="onSaveCaptured"/>
+
+                </VBox>
+            </content>
+        </Page>
+    </App>
+</mvc:View>
